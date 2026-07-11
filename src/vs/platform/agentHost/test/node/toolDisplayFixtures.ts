@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { PermissionRequest } from '@github/copilot-sdk';
 import { hasKey } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { appendEscapedMarkdownInlineCode, escapeMarkdownLinkLabel, MarkdownString } from '../../../../base/common/htmlContent.js';
@@ -13,7 +12,15 @@ import type { IAgentToolPendingConfirmationSignal } from '../../common/agentServ
 import { stripRedundantCdPrefix } from '../../common/commandLineHelpers.js';
 import { StringOrMarkdown } from '../../common/state/protocol/state.js';
 import { basename } from '../../../../base/common/resources.js';
-import { getServerToolDisplay } from '../shared/serverToolGroups.js';
+import { getServerToolDisplay } from '../../node/shared/serverToolGroups.js';
+
+/**
+ * Permission-request kind discriminator. Locally defined (rather than
+ * imported from `@github/copilot-sdk`) since this module is a test-fixture
+ * helper for synthesizing realistic tool-call history records and no longer
+ * has a production SDK dependency.
+ */
+type PermissionRequestKind = 'shell' | 'custom-tool' | 'write' | 'mcp' | 'read' | 'url';
 
 // =============================================================================
 // Copilot CLI built-in tool interfaces
@@ -1050,7 +1057,7 @@ export function tryStringify(value: unknown): string | undefined {
  */
 export interface ITypedPermissionRequest {
 	/** Permission kind discriminator from the SDK. */
-	kind: PermissionRequest['kind'];
+	kind: PermissionRequestKind;
 	/** Tool call ID that triggered this permission request, when available. */
 	toolCallId?: string;
 	/** File path — set for `read` permission requests. */

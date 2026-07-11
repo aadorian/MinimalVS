@@ -47,10 +47,8 @@ interface IRegistryEntry {
  *   and looked up at `tool_result` time so `pastTenseMessage` can
  *   include the original parameters.
  *
- * Mirror of Copilot's `pendingTools: Map<toolCallId, IToolStartInfo>`
- * pattern in
- * [`mapSessionEvents.ts`](../copilot/mapSessionEvents.ts) — only the
- * seam differs (Copilot's SDK hands over complete args at
+ * Mirror of the Copilot backend's former `pendingTools: Map<toolCallId, IToolStartInfo>`
+ * pattern — only the seam differs (Copilot's SDK hands over complete args at
  * `tool.execution_start`; Claude's SDK streams them in deltas, so the
  * "ready" seam is `content_block_stop`).
  *

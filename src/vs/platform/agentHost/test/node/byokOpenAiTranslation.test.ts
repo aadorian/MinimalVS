@@ -11,7 +11,7 @@ import {
 	openAiRequestToBridge,
 	OpenAiTranslationError,
 	type IOpenAiChatRequest,
-} from '../../node/copilot/byokOpenAiTranslation.js';
+} from '../../node/shared/byokOpenAiTranslation.js';
 
 suite('byokOpenAiTranslation', () => {
 

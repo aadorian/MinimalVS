@@ -668,50 +668,6 @@
 		"fullLicenseTextUri": "https://raw.githubusercontent.com/bytecodealliance/wasm-tools/76927bf4bdbddf4b15f835c5eddfffbdfe3bdbd5/LICENSE-APACHE"
 	},
 	{
-		// Reason: License text from https://github.com/github/copilot-cli/blob/master/LICENSE.md
-		// does not include a copyright statement.
-		"name": "@github/copilot",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-darwin-arm64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-darwin-x64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-linux-arm64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-linux-x64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-win32-arm64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
-		"name": "@github/copilot-win32-x64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc."
-		]
-	},
-	{
 		// Reason: Unlicense. Does not include a clear Copyright statement.
 		// The Unlicense is a public domain dedication with no copyright holder.
 		// Copyright attributed to the primary author per the npm package.json and repository commits.
@@ -1002,22 +958,6 @@
 		]
 	},
 	{
-		// Reason: LICENSE.md at github/copilot-cli does not contain a copyright statement.
-		// Copyright holder sourced from the GitHub organization (github = GitHub, Inc.).
-		"name": "@github/copilot-linuxmusl-arm64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc. All rights reserved."
-		]
-	},
-	{
-		// Reason: LICENSE.md at github/copilot-cli does not contain a copyright statement.
-		// Copyright holder sourced from the GitHub organization (github = GitHub, Inc.).
-		"name": "@github/copilot-linuxmusl-x64",
-		"prependLicenseText": [
-			"Copyright (c) GitHub, Inc. All rights reserved."
-		]
-	},
-	{
 		// Reason: NPM package does not include a repository URL, so the OSS tool cannot
 		// auto-resolve a license source. The package tarball ships a standard MIT LICENSE.md
 		// authored by Microsoft Corporation.
@@ -1114,14 +1054,6 @@
 		// Source: https://github.com/xtermjs/xterm.js/blob/master/LICENSE
 		"name": "@xterm/addon-serialize",
 		"fullLicenseTextUri": "https://raw.githubusercontent.com/xtermjs/xterm.js/master/LICENSE"
-	},
-	{
-		// Reason: @github/copilot-sdk does not ship a LICENSE file in its npm tarball,
-		// and ClearlyDefined has not harvested it, so CG emits no license text and the
-		// on-disk scanner finds nothing. The source repo is public MIT with a LICENSE file.
-		// Source: https://github.com/github/copilot-sdk/blob/main/LICENSE
-		"name": "@github/copilot-sdk",
-		"fullLicenseTextUri": "https://raw.githubusercontent.com/github/copilot-sdk/main/LICENSE"
 	},
 	{
 		// Reason: @vscode/windows-ca-certs is os:["win32"], so npm never installs it on

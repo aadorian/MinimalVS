@@ -7,7 +7,7 @@ import assert from 'assert';
 import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import type { IAgentHostGitService } from '../../common/agentHostGitService.js';
-import { projectFromCopilotContext, projectFromRepository, resolveGitProject } from '../../node/copilot/copilotGitProject.js';
+import { projectFromSessionContext, projectFromRepository, resolveGitProject } from '../../node/shared/sessionGitProject.js';
 
 class TestAgentHostGitService implements IAgentHostGitService {
 	declare readonly _serviceBrand: undefined;
@@ -45,7 +45,7 @@ class TestAgentHostGitService implements IAgentHostGitService {
 	async computeFileDiffsBetweenRefs(): Promise<undefined> { return undefined; }
 }
 
-suite('Copilot Git Project', () => {
+suite('Session Git Project', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	let gitService: TestAgentHostGitService;
@@ -88,7 +88,7 @@ suite('Copilot Git Project', () => {
 	});
 
 	test('falls back to repository context when no git project is available', async () => {
-		const project = await projectFromCopilotContext({ repository: 'microsoft/vscode' }, gitService);
+		const project = await projectFromSessionContext({ repository: 'microsoft/vscode' }, gitService);
 
 		assert.deepStrictEqual({
 			uri: project?.uri.toString(),

@@ -13,7 +13,7 @@ import { IFileService } from '../../../files/common/files.js';
 import { IAgentPluginManager } from '../../common/agentPluginManager.js';
 import { customizationId, type ClientPluginCustomization } from '../../common/state/sessionState.js';
 import { CustomizationType, type URI as ProtocolURI } from '../../common/state/protocol/state.js';
-import { DiscoveredType, type IDiscoveredDirectory } from '../copilot/sessionCustomizationDiscovery.js';
+import { DiscoveredType, type IDiscoveredDirectory } from './discoveredCustomizationTypes.js';
 
 const DISPLAY_NAME = 'VS Code Synced Data';
 const HOST_DISCOVERY_DIR = 'host-discovery';
