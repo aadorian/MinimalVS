@@ -1,0 +1,118 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by many single-page apps
+coverage
+*.coverage
+*.coverage.*
+
+# nyc test coverage
+.nyc_output
+
+# Grunt intermediate storage (http://gruntjs.com/creating-grunt-plugins#storing-task-temp-data)
+.grunt
+
+# Bower dependency directory (https://bower.io/)
+bower_components
+
+# node-waf cache
+.lock-wscript
+
+# Compiled binary addons (http://nodejs.org/api/addons.html)
+build/Release
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Typescript v1.x output
+ts/declarations
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# Microbundle cache
+.rush.build.cache
+
+# Temporary files
+*.tmp
+*.temp
+
+# Build directories
+build/
+out/
+dist/
+
+# Editor directories and files
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# OS generated files
+.DS_Store
+desktop.ini
+Thumbs.db
+
+# Editor temporary files
+*~
+*.swp
+*.swo
+
+# Package manager directories
+# See https://docs.npmjs.com/misc/folders
+.git/
+.git-rewrite/
+.gitignore_global
+
+# NPM logs
+npm-debug.log
+/npm-debug.log.*
+
+# Yarn
+yarn-error.log
+.release-yarn-error.log
+
+# Yarn v2
+.yarn/cache
+.yarn/unplugged
+
+# Node.js worker heap dumps
+*.heapsnapshot
+
+# Python
+__pycache__/
+.pytest_cache/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.idea/
+.vscode/[[automatic]]
+
+# Project-local cache
+.local/
+
+# Temporary build directories
+.tmp/
