@@ -18,7 +18,6 @@
     "test-build-scripts": "cd build && npm run test",
     "check-cyclic-dependencies": "node build/lib/checkCyclicDependencies.ts out",
     "preinstall": "node build/npm/preinstall.ts",
-    "postinstall": "node build/npm/postinstall.ts",
     "compile": "npm run compile-client",
     "compile-client": "npm run gulp compile",
     "build-fast": "npm-run-all2 -lp transpile-client build-fast-extensions",

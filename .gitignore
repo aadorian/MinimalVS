@@ -116,3 +116,7 @@ __pycache__/
 
 # Temporary build directories
 .tmp/
+
+# Build artifacts
+.build/
+extensions/**/*.tsbuildinfo
