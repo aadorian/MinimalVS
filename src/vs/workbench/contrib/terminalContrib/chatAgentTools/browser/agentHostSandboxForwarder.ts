@@ -6,7 +6,6 @@
 import { Disposable, IDisposable } from '../../../../../base/common/lifecycle.js';
 import { equals } from '../../../../../base/common/objects.js';
 import { AgentHostSdkSandboxEnabledSettingId, IAgentConnection } from '../../../../../platform/agentHost/common/agentService.js';
-import { AgentHostCustomTerminalToolEnabledSettingId } from '../../../../../platform/agentHost/common/copilotCliConfig.js';
 import { IAgentHostConnectionsService } from '../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { AgentHostSandboxConfigKey, AgentHostSandboxKey } from '../../../../../platform/agentHost/common/sandboxConfigSchema.js';
 import { AgentSandboxEnabledValue } from '../../../../../platform/sandbox/common/settings.js';
@@ -23,7 +22,6 @@ import { readAgentHostSandboxValues, SANDBOX_SETTING_KEYS } from '../common/sand
  * the cached "desired" config and trigger a re-push.
  */
 const HOST_POLICY_SETTING_KEYS: readonly string[] = [
-	AgentHostCustomTerminalToolEnabledSettingId,
 	AgentHostSdkSandboxEnabledSettingId,
 ];
 
@@ -157,30 +155,16 @@ export class AgentHostSandboxForwarder extends Disposable implements IWorkbenchC
 	}
 
 	/**
-	 * Compute the sandbox config to forward to the Agent Host.
-	 *
-	 *  - When the Agent Host's own terminal sandbox engine is enabled
-	 *    (`chat.agentHost.customTerminalTool.enabled === true`), forward the
-	 *    user's full `chat.agent.sandbox.*` policy verbatim. The engine reads
-	 *    those values directly.
-	 *
-	 *  - Otherwise (the SDK runs the shell tool), gate on
-	 *    `chat.agentHost.sdkSandbox.enabled`:
-	 *      - `'off'` (the default) — forward an empty object so any
-	 *        previously-pushed values are cleared and the SDK runs commands
-	 *        unsandboxed.
-	 *      - `'on'` / `'allowNetwork'` — forward the user's policy but
-	 *        override both `enabled` and `enabled.windows` with the SDK
-	 *        sandbox value. The SDK sandbox mode is independent of the
-	 *        engine sandbox mode, so the user can run the SDK sandboxed
-	 *        even when the engine sandbox is off.
+	 * Compute the sandbox config to forward to the Agent Host, gated on
+	 * `chat.agentHost.sdkSandbox.enabled`:
+	 *  - `'off'` (the default) — forward an empty object so any
+	 *    previously-pushed values are cleared and the SDK runs commands
+	 *    unsandboxed.
+	 *  - `'on'` / `'allowNetwork'` — forward the user's policy but override
+	 *    both `enabled` and `enabled.windows` with the SDK sandbox value.
 	 */
 	private _computeDesired(): Record<string, unknown> {
-		const customTerminalToolEnabled = this._configurationService.getValue<boolean>(AgentHostCustomTerminalToolEnabledSettingId) === true;
 		const values = readAgentHostSandboxValues(this._configurationService, this._logService);
-		if (customTerminalToolEnabled) {
-			return values;
-		}
 		const sdkSandbox = this._configurationService.getValue<AgentSandboxEnabledValue>(AgentHostSdkSandboxEnabledSettingId) ?? AgentSandboxEnabledValue.Off;
 		if (sdkSandbox !== AgentSandboxEnabledValue.On && sdkSandbox !== AgentSandboxEnabledValue.AllowNetwork) {
 			return {};

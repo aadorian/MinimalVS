@@ -9,7 +9,6 @@ import { localize } from '../../../../../../nls.js';
 import { IAgentHostService } from '../../../../../../platform/agentHost/common/agentService.js';
 import { IAgentHostEnablementService } from '../../../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { AgentHostConfigKey } from '../../../../../../platform/agentHost/common/agentHostCustomizationConfig.js';
-import { AgentHostCustomTerminalToolEnabledSettingId, CopilotCliConfigKey } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IDefaultAccountService } from '../../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { TerminalSettingId } from '../../../../../../platform/terminal/common/terminal.js';
@@ -35,9 +34,8 @@ const AGENT_HOST_SHELL_DEPENDENT_SETTINGS = [
  * Registers local agent host terminal entries with
  * {@link IAgentHostTerminalService} so they appear in the terminal dropdown,
  * and forwards the terminal-related agent-host root-config keys (the resolved
- * default shell and the custom-terminal-tool toggle) via the shared
- * {@link AgentHostRootConfigForwarder} (also used by
- * `AgentHostCopilotCliSettingsContribution`).
+ * default shell and the connected GitHub Enterprise host) via the shared
+ * {@link AgentHostRootConfigForwarder}.
  *
  * Gated on the `chat.agentHost.enabled` setting.
  */
@@ -70,17 +68,6 @@ export class AgentHostTerminalContribution extends Disposable implements IWorkbe
 						}
 					}));
 					store.add(this._terminalProfileService.onDidChangeAvailableProfiles(() => push()));
-				},
-			},
-			{
-				key: CopilotCliConfigKey.EnableCustomTerminalTool,
-				computeValue: () => this._configurationService.getValue<boolean>(AgentHostCustomTerminalToolEnabledSettingId) === true,
-				registerTriggers: (store, push) => {
-					store.add(this._configurationService.onDidChangeConfiguration(e => {
-						if (e.affectsConfiguration(AgentHostCustomTerminalToolEnabledSettingId)) {
-							push();
-						}
-					}));
 				},
 			},
 			{

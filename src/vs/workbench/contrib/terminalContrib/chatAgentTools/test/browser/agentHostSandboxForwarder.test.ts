@@ -13,7 +13,6 @@ import { ConfigurationTarget, IConfigurationService } from '../../../../../../pl
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
 import { AgentHostSdkSandboxEnabledSettingId, IAgentConnection, IAgentHostService } from '../../../../../../platform/agentHost/common/agentService.js';
-import { AgentHostCustomTerminalToolEnabledSettingId } from '../../../../../../platform/agentHost/common/copilotCliConfig.js';
 import { IAgentHostConnectionsService } from '../../../../../../platform/agentHost/common/agentHostConnectionsService.js';
 import { AgentHostConnectionsService } from '../../../../../../platform/agentHost/browser/agentHostConnectionsService.js';
 import { IRemoteAgentHostService, IRemoteAgentHostConnectionInfo } from '../../../../../../platform/agentHost/common/remoteAgentHostService.js';
@@ -181,12 +180,12 @@ function setup(disposables: DisposableStore, configValues: Record<string, unknow
 	disposables.add({ dispose: () => local.dispose() });
 	const remote = new MockRemoteAgentHostService();
 	disposables.add({ dispose: () => remote.dispose() });
-	// Default the host-policy gates to "engine path" so existing tests that
-	// only set `chat.agent.sandbox.*` continue to assert against the user's
-	// raw forwarded values. The SDK-sandbox gating sub-suite below overrides
-	// both gates explicitly to exercise the other branches.
+	// Default the SDK-sandbox gate to `on` so existing tests that only set
+	// `chat.agent.sandbox.*` continue to assert against forwarded values. The
+	// SDK-sandbox gating sub-suite below overrides the gate explicitly to
+	// exercise the other branches.
 	const configurationService = new TestConfigurationService({
-		[AgentHostCustomTerminalToolEnabledSettingId]: true,
+		[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.On,
 		...configValues,
 	});
 
@@ -246,21 +245,27 @@ suite('AgentHostSandboxForwarder', () => {
 	test('re-dispatches when the workbench sandbox setting changes', () => {
 		const { local, configurationService } = setup(disposables, { [AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On });
 
-		local.setRootState(rootStateWithSandboxSchema({ [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On }));
+		local.setRootState(rootStateWithSandboxSchema({ [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On, [AgentHostSandboxKey.WindowsEnabled]: AgentSandboxEnabledValue.On }));
 		// Initial state already matches → no dispatch.
 		assert.deepStrictEqual(local.dispatched, []);
 
-		configurationService.setUserConfiguration(AgentSandboxSettingId.AgentSandboxEnabled, AgentSandboxEnabledValue.AllowNetwork);
+		configurationService.setUserConfiguration(AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands, true);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
-			affectsConfiguration: (key: string) => key === AgentSandboxSettingId.AgentSandboxEnabled,
-			affectedKeys: new Set([AgentSandboxSettingId.AgentSandboxEnabled]),
-			change: { keys: [AgentSandboxSettingId.AgentSandboxEnabled], overrides: [] },
+			affectsConfiguration: (key: string) => key === AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
+			affectedKeys: new Set([AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands]),
+			change: { keys: [AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands], overrides: [] },
 		});
 
 		assert.deepStrictEqual(local.dispatched, [{
 			type: ActionType.RootConfigChanged,
-			config: { [AgentHostSandboxConfigKey.Sandbox]: { [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.AllowNetwork } },
+			config: {
+				[AgentHostSandboxConfigKey.Sandbox]: {
+					[AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On,
+					[AgentHostSandboxKey.WindowsEnabled]: AgentSandboxEnabledValue.On,
+					[AgentHostSandboxKey.AllowUnsandboxedCommands]: true,
+				},
+			},
 		}]);
 	});
 
@@ -373,26 +378,10 @@ suite('AgentHostSandboxForwarder', () => {
 	});
 
 	suite('SDK-sandbox gating', () => {
-		test('forwards user values verbatim when customTerminalTool is enabled, regardless of sdkSandbox', () => {
-			const { local } = setup(disposables, {
-				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.AllowNetwork,
-				[AgentHostCustomTerminalToolEnabledSettingId]: true,
-				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.Off,
-			});
-
-			local.setRootState(rootStateWithSandboxSchema());
-
-			assert.deepStrictEqual(local.dispatched, [{
-				type: ActionType.RootConfigChanged,
-				config: { [AgentHostSandboxConfigKey.Sandbox]: { [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.AllowNetwork } },
-			}]);
-		});
-
-		test('forwards an empty sandbox object when both customTerminalTool and sdkSandbox are off (default)', () => {
+		test('forwards an empty sandbox object when sdkSandbox is off', () => {
 			const { local } = setup(disposables, {
 				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
-				// sdkSandbox unset → defaults to 'off'.
+				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.Off,
 			});
 
 			// Host already carries values from a prior session.
@@ -410,7 +399,6 @@ suite('AgentHostSandboxForwarder', () => {
 				// setting should still drive the SDK path independently.
 				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.Off,
 				[AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands]: true,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
 				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.On,
 			});
 
@@ -431,7 +419,6 @@ suite('AgentHostSandboxForwarder', () => {
 		test('overrides Enabled/WindowsEnabled with `allowNetwork` when sdkSandbox is set to that', () => {
 			const { local } = setup(disposables, {
 				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
 				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.AllowNetwork,
 			});
 
@@ -451,7 +438,6 @@ suite('AgentHostSandboxForwarder', () => {
 		test('re-dispatches when sdkSandbox toggles from `on` to `off`', () => {
 			const { local, configurationService } = setup(disposables, {
 				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
 				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.On,
 			});
 			local.setRootState(rootStateWithSandboxSchema({
@@ -478,7 +464,6 @@ suite('AgentHostSandboxForwarder', () => {
 		test('re-dispatches when sdkSandbox switches between `on` and `allowNetwork`', () => {
 			const { local, configurationService } = setup(disposables, {
 				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
 				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.On,
 			});
 			local.setRootState(rootStateWithSandboxSchema({
@@ -506,40 +491,5 @@ suite('AgentHostSandboxForwarder', () => {
 			}]);
 		});
 
-		test('re-dispatches when customTerminalTool is toggled while sdkSandbox is off', () => {
-			const { local, configurationService } = setup(disposables, {
-				[AgentSandboxSettingId.AgentSandboxEnabled]: AgentSandboxEnabledValue.On,
-				[AgentHostCustomTerminalToolEnabledSettingId]: false,
-				[AgentHostSdkSandboxEnabledSettingId]: AgentSandboxEnabledValue.Off,
-			});
-			// Both gates off → forwarder pushes `{}`, which clears the host's
-			// prior value.
-			local.setRootState(rootStateWithSandboxSchema({ [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On }));
-			assert.deepStrictEqual(local.dispatched, [{
-				type: ActionType.RootConfigChanged,
-				config: { [AgentHostSandboxConfigKey.Sandbox]: {} },
-			}]);
-
-			// Simulate the host applying that dispatch (the mock does not do this
-			// automatically). Without this, the equals-check inside _tryPush would
-			// short-circuit the second push because the host's view of the sandbox
-			// values would still be the stale pre-clear value.
-			local.setRootState(rootStateWithSandboxSchema({}));
-
-			// Flip customTerminalTool ON → forwarder should push the real
-			// sandbox values verbatim (engine path needs them).
-			configurationService.setUserConfiguration(AgentHostCustomTerminalToolEnabledSettingId, true);
-			configurationService.onDidChangeConfigurationEmitter.fire({
-				source: ConfigurationTarget.USER,
-				affectsConfiguration: (key: string) => key === AgentHostCustomTerminalToolEnabledSettingId,
-				affectedKeys: new Set([AgentHostCustomTerminalToolEnabledSettingId]),
-				change: { keys: [AgentHostCustomTerminalToolEnabledSettingId], overrides: [] },
-			});
-
-			assert.deepStrictEqual(local.dispatched.at(-1), {
-				type: ActionType.RootConfigChanged,
-				config: { [AgentHostSandboxConfigKey.Sandbox]: { [AgentHostSandboxKey.Enabled]: AgentSandboxEnabledValue.On } },
-			});
-		});
 	});
 });

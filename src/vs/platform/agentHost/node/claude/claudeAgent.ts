@@ -37,7 +37,7 @@ import { IAgentConfigurationService } from '../agentConfigurationService.js';
 import { IAgentHostGitHubEndpointService } from '../agentHostGitHubEndpointService.js';
 import { IAgentHostGitService } from '../../common/agentHostGitService.js';
 import { PendingRequestRegistry } from '../../common/pendingRequestRegistry.js';
-import { projectFromCopilotContext } from '../copilot/copilotGitProject.js';
+import { projectFromSessionContext } from '../shared/sessionGitProject.js';
 import { ICopilotApiService } from '../shared/copilotApiService.js';
 import { IClaudeAgentSdkService } from './claudeAgentSdkService.js';
 import { buildModelEnumerationOptions } from './claudeSdkOptions.js';
@@ -696,7 +696,7 @@ export class ClaudeAgent extends Disposable implements IAgent {
 		// Only probe for a project when the caller supplied a real folder; a
 		// scratch dir is never a code project.
 		const project = config.workingDirectory
-			? await projectFromCopilotContext({ cwd: config.workingDirectory.fsPath }, this._gitService)
+			? await projectFromSessionContext({ cwd: config.workingDirectory.fsPath }, this._gitService)
 			: undefined;
 
 		const permissionMode = this._resolvePermissionMode(config.config);
@@ -922,7 +922,7 @@ export class ClaudeAgent extends Disposable implements IAgent {
 			}
 			let project: IAgentSessionProjectInfo | undefined;
 			try {
-				project = await projectFromCopilotContext({ cwd: workingDirectory.fsPath }, this._gitService);
+				project = await projectFromSessionContext({ cwd: workingDirectory.fsPath }, this._gitService);
 			} catch (err) {
 				this._logService.warn(`[Claude] fork: project resolution failed for ${newSessionId}; continuing without project`, err);
 			}
@@ -1026,7 +1026,7 @@ export class ClaudeAgent extends Disposable implements IAgent {
 			?? 'default';
 		let project: IAgentSessionProjectInfo | undefined;
 		try {
-			project = await projectFromCopilotContext({ cwd: workingDirectory.fsPath }, this._gitService);
+			project = await projectFromSessionContext({ cwd: workingDirectory.fsPath }, this._gitService);
 		} catch (err) {
 			this._logService.warn(`[Claude:${sessionId}] project resolution failed during resume; continuing without project`, err);
 		}
@@ -1286,7 +1286,7 @@ export class ClaudeAgent extends Disposable implements IAgent {
 		}
 		if (!project) {
 			try {
-				project = await projectFromCopilotContext({ cwd: workingDirectory.fsPath }, this._gitService);
+				project = await projectFromSessionContext({ cwd: workingDirectory.fsPath }, this._gitService);
 			} catch (err) {
 				this._logService.warn(`[Claude] createChat: project resolution failed for ${session.toString()}; continuing without project`, err);
 			}

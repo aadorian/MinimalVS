@@ -15,7 +15,7 @@ import { getServerToolDisplay } from '../shared/serverToolGroups.js';
 /**
  * Phase 7 S4 — pure tool-name → display/permission helpers for Claude.
  *
- * Mirrors the shape of [copilotToolDisplay.ts](../copilot/copilotToolDisplay.ts)
+ * Mirrors the shape of [copilotToolDisplay.ts](../../test/node/toolDisplayFixtures.ts)
  * but is keyed off the SDK's built-in tool list. The mapping table lives
  * here (and is snapshot-tested in
  * [claudeToolDisplay.test.ts](../../test/node/claudeToolDisplay.test.ts))
@@ -46,7 +46,7 @@ export type ClaudePermissionKind =
  * search / subagent renderers (the workbench picks a renderer off
  * `_meta.toolKind`; unknown values fall through to the generic tool
  * renderer). Mirror of
- * [`copilotToolDisplay.getToolKind`](../copilot/copilotToolDisplay.ts).
+ * [`copilotToolDisplay.getToolKind`](../../test/node/toolDisplayFixtures.ts).
  */
 export type ClaudeToolKind = ToolKind;
 
@@ -277,9 +277,7 @@ export function getClaudeToolKind(toolName: string): ClaudeToolKind | undefined 
  * Phase 8.5 — build the `_meta` bag stamped at the tool-open seam.
  * Returns `undefined` for tools that have no `toolKind` hint so the
  * resulting envelope stays minimal (a `Read` row gets no `_meta` at
- * all). Mirrors Copilot's
- * [`mapSessionEvents.ts:197`](../copilot/mapSessionEvents.ts#L197)
- * single-write pattern.
+ * all). Mirrors the Copilot backend's former single-write pattern.
  */
 export function buildClaudeToolMeta(toolName: string): Record<string, unknown> | undefined {
 	const meta = buildClaudeToolCallMeta(toolName);
@@ -335,7 +333,7 @@ function firstShellLine(input: unknown): string | undefined {
  * card or a streaming `ChatToolCallStart` action. Reads the
  * SDK's `tool_use.input` defensively and falls back to the static
  * `displayName` on any shape mismatch. Mirror of
- * [`copilotToolDisplay.getInvocationMessage`](../copilot/copilotToolDisplay.ts#L473).
+ * [`copilotToolDisplay.getInvocationMessage`](../../test/node/toolDisplayFixtures.ts#L473).
  */
 export function getClaudeInvocationMessage(
 	toolName: string,
@@ -421,7 +419,7 @@ export function getClaudeInvocationMessage(
 
 /**
  * Phase 8.5 — success-aware rich past-tense message. Mirror of
- * [`copilotToolDisplay.getPastTenseMessage`](../copilot/copilotToolDisplay.ts#L572).
+ * [`copilotToolDisplay.getPastTenseMessage`](../../test/node/toolDisplayFixtures.ts#L572).
  * Failure path returns a generic "failed" message; success path
  * mirrors the {@link getClaudeInvocationMessage} structure with
  * past-tense verbs.
